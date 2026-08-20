@@ -1,0 +1,397 @@
+📡 Telecom Customer Churn Prediction
+
+An end-to-end Machine Learning project for predicting customer churn in a telecommunications dataset.
+
+The project focuses not only on model training, but also on EDA, data cleaning, target leakage prevention, feature engineering, class imbalance handling, model comparison, cross-validation, and model persistence.
+
+---
+
+🎯 Project Objective
+
+Customer churn is a major business challenge for telecom companies.
+
+The goal of this project is to build a machine learning pipeline that predicts whether an existing customer is likely to churn or stay, while identifying the factors that contribute most to customer churn.
+
+The project treats churn prediction as a binary classification problem:
+
+- "0" → Stayed
+- "1" → Churned
+
+Customers with "Customer Status = Joined" are excluded because they are new customers who have not had enough tenure to meaningfully represent churn behavior.
+
+---
+
+🔄 Project Workflow
+
+Raw Dataset
+     ↓
+Data Loading
+     ↓
+Exploratory Data Analysis (EDA)
+     ↓
+Data Cleaning
+     ↓
+Target Definition
+     ↓
+Leakage Prevention
+     ↓
+Feature Engineering
+     ↓
+Encoding & Scaling
+     ↓
+Train / Test Split
+     ↓
+Class Imbalance Handling
+     ↓
+Model Training
+     ↓
+Cross-Validation
+     ↓
+Model Evaluation
+     ↓
+Model Comparison
+     ↓
+Best Model Selection
+     ↓
+Model Export
+
+---
+
+🔎 Exploratory Data Analysis
+
+The project performs a complete EDA stage to understand the dataset before modeling.
+
+EDA includes:
+
+- Dataset shape and structure
+- Data types
+- Missing-value analysis
+- Customer status distribution
+- Churn rate analysis
+- Numerical feature distributions
+- Churn rate across categorical variables
+- Numerical features vs. churn
+- Correlation analysis
+
+Important business relationships investigated:
+
+- Contract type vs. churn
+- Internet type vs. churn
+- Payment method vs. churn
+- Offer vs. churn
+- Tenure vs. churn
+- Monthly charges vs. churn
+- Total charges vs. churn
+
+---
+
+🧹 Data Cleaning & Leakage Prevention
+
+A major part of the project is preventing target leakage.
+
+The following columns are removed before modeling:
+
+Customer Status
+Churn Category
+Churn Reason
+Customer ID
+
+Why?
+
+"Churn Category" and "Churn Reason" contain information that is only available after a customer has already churned.
+
+Using these features during training would allow the model to indirectly see the answer.
+
+"Customer ID" is also removed because it is a unique identifier and does not provide meaningful predictive information.
+
+---
+
+🛠️ Feature Engineering
+
+Several domain-based features were created to provide the models with more meaningful information.
+
+Engineered Features
+
+Feature| Description
+"Num_Services"| Number of subscribed services
+"Tenure_Group"| Customer tenure grouped into meaningful ranges
+"Avg_Monthly_Spend"| Total charges relative to customer tenure
+"Charge_per_Service"| Monthly charge relative to number of services
+"Has_Multiple_Services"| Whether the customer has multiple services
+"Is_New_Customer"| Identifies customers with short tenure
+"Referral_Flag"| Indicates whether the customer made referrals
+
+Additional preprocessing includes:
+
+- Binary encoding
+- Ordinal encoding for contract type
+- One-hot encoding for nominal categorical features
+- Removal of redundant/high-cardinality features
+- Numerical feature scaling
+
+---
+
+⚖️ Class Imbalance
+
+Customer churn represents a smaller portion of the dataset compared with customers who stay.
+
+Because the business objective is to identify potential churners, Recall is particularly important.
+
+Two imbalance strategies were investigated:
+
+1. Class Weight
+
+LogisticRegression(class_weight='balanced')
+
+2. SMOTE
+
+Synthetic Minority Over-sampling Technique was applied only to the training data.
+
+This prevents synthetic samples from contaminating the test set.
+
+The project then carries the SMOTE-balanced training data into the model comparison stage.
+
+---
+
+🤖 Models
+
+The following classification models were evaluated:
+
+Logistic Regression
+
+Used as a baseline and then retrained after feature engineering.
+
+Support Vector Machine
+
+SVM with RBF Kernel
+
+Gradient Boosting
+
+A tree-based ensemble model capable of capturing nonlinear relationships.
+
+Random Forest
+
+An ensemble of decision trees that also provides feature importance for interpretation.
+
+---
+
+📊 Evaluation Metrics
+
+The models are evaluated using multiple metrics:
+
+- Accuracy
+- Precision
+- Recall
+- F1-Score
+- ROC-AUC
+
+Why ROC-AUC?
+
+ROC-AUC provides a useful overall measure of the model's ability to distinguish between churned and non-churned customers.
+
+Why Recall?
+
+For a churn prediction system, failing to identify a customer who is about to leave can be more costly than incorrectly flagging a customer who would have stayed.
+
+---
+
+🔁 Cross-Validation
+
+A 5-Fold Stratified Cross-Validation strategy is used to provide a more reliable estimate of model generalization.
+
+Training Data
+      ↓
+ ┌────┬────┬────┬────┬────┐
+ │ F1 │ F2 │ F3 │ F4 │ F5 │
+ └────┴────┴────┴────┴────┘
+      ↓
+5 Validation Runs
+      ↓
+Mean ROC-AUC ± Standard Deviation
+
+Stratification preserves the class distribution across folds.
+
+---
+
+📈 Model Analysis
+
+The project includes several evaluation visualizations:
+
+ROC Curves
+
+Compares the discrimination performance of all trained models.
+
+Confusion Matrix
+
+Helps analyze:
+
+- True Positives
+- True Negatives
+- False Positives
+- False Negatives
+
+Feature Importance
+
+Tree-based models are used to identify the most influential features contributing to churn predictions.
+
+The analysis highlights variables such as:
+
+- Contract type
+- Customer tenure
+- Monthly charges
+- Total charges
+- Service-related features
+
+---
+
+🧪 Experiment Design
+
+The project intentionally compares multiple stages of the pipeline rather than training only one final model.
+
+Experiment progression
+
+Baseline Logistic Regression
+            ↓
+Feature-Engineered Logistic Regression
+            ↓
+Logistic Regression + Class Weight
+            ↓
+Logistic Regression + SMOTE
+            ↓
+SVM + SMOTE
+            ↓
+Gradient Boosting + SMOTE
+            ↓
+Random Forest + SMOTE
+
+This makes it possible to measure the impact of:
+
+- Better preprocessing
+- Feature engineering
+- Class imbalance handling
+- Different ML algorithms
+
+---
+
+🏆 Final Model Selection
+
+The final model is selected based on ROC-AUC from the complete model comparison.
+
+The notebook automatically identifies the best-performing model:
+
+best_model_name = final_comparison['ROC-AUC'].idxmax()
+
+This avoids manually selecting a model based on assumptions.
+
+---
+
+💾 Model Export
+
+The selected model and preprocessing objects are saved using "joblib".
+
+best_churn_model.pkl
+scaler.pkl
+feature_columns.pkl
+
+These files allow the trained pipeline components to be reused later for inference or deployment.
+
+---
+
+🧰 Technologies Used
+
+Programming Language
+
+- Python
+
+Data Analysis
+
+- Pandas
+- NumPy
+
+Visualization
+
+- Matplotlib
+- Seaborn
+
+Machine Learning
+
+- Scikit-learn
+- Imbalanced-learn
+
+Model Persistence
+
+- Joblib
+
+---
+
+📁 Project Structure
+
+Telecom-Customer-Churn/
+│
+├── telecom_customer_churn.csv
+├── Telecom_Customer_Churn.ipynb
+│
+├── best_churn_model.pkl
+├── scaler.pkl
+├── feature_columns.pkl
+│
+└── README.md
+
+---
+
+🚀 How to Run
+
+1. Clone the repository
+
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd Telecom-Customer-Churn
+
+2. Install dependencies
+
+pip install pandas numpy matplotlib seaborn scikit-learn imbalanced-learn joblib
+
+3. Place the dataset
+
+Make sure the dataset is located in the project directory:
+
+telecom_customer_churn.csv
+
+4. Run the notebook
+
+Open:
+
+Telecom_Customer_Churn.ipynb
+
+and execute the cells sequentially.
+
+---
+
+💡 Key Insights
+
+The project demonstrates several important Machine Learning practices:
+
+- Performing EDA before modeling
+- Preventing target leakage
+- Creating meaningful domain-based features
+- Handling categorical variables correctly
+- Scaling numerical features
+- Addressing class imbalance
+- Comparing multiple algorithms
+- Using cross-validation
+- Evaluating models using business-relevant metrics
+- Interpreting tree-based models
+- Saving trained models for future deployment
+
+---
+
+🔮 Future Improvements
+
+Possible next steps include:
+
+- Hyperparameter tuning using GridSearchCV or RandomizedSearchCV
+- Building an inference pipeline with "Pipeline" / "ColumnTransformer"
+- Threshold optimization based on business cost
+- Explainable AI using SHAP
+- Deploying the model with Streamlit or FastAPI
+- Creating a customer churn prediction dashboard
+- Monitoring model performance after deployment.
